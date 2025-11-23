@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Página Interactiva</title>
+
+<style>
+  body{
+    margin:0;
+    padding:0;
+    font-family: 'Comic Sans MS', sans-serif;
+    background:#000;
+    overflow-y: auto;     /* ✔ Ahora sí puedes bajar con el mouse */
+    overflow-x: hidden;
+    height: 100vh;
+  }
+
+  /* CANVAS PARA LAS PARTÍCULAS */
+  #particles{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    background: radial-gradient(circle, #221528b0, #340164);
+  }
+
+  /* Texto animado */
+  .titulo{
+    text-align:center;
+    font-size:2.5rem;
+    font-weight:bold;
+    margin-top:40px;
+    color:#ffdd55;
+    animation: flotar 2.5s infinite ease-in-out;
+  }
+
+  @keyframes flotar {
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-10px); }
+  }
+
+  .brillo{
+    font-size:1.5rem;
+    text-align:center;
+    color:#ffffff;
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff9300;
+    animation: brillo 2s infinite alternate;
+  }
+
+  @keyframes brillo{
+    0%{ opacity:0.6; }
+    100%{ opacity:1; }
+  }
+
+  .typewriter{
+    width: 80%;
+    margin: 30px auto;
+    font-size: 1.2rem;
+    color:#fff;
+    border-right: 3px solid white;
+    white-space: nowrap;
+    overflow: hidden;
+    animation: escribir 4s steps(40) 1s forwards, cursor .6s infinite;
+  }
+
+  @keyframes escribir{
+    from{ width:0; }
+    to{ width:80%; }
+  }
+  @keyframes cursor{
+    50%{ border-color:white; }
+  }
+
+  /* COLLAGE CON BORDE RGB */
+  .collage-container{
+    width: 60%;
+    height: 300px;
+    margin: 50px auto;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 10px solid transparent;
+    animation: rgbBorder 2s infinite linear;
+  }
+
+  @keyframes rgbBorder {
+    0%{ border-color: red; }
+    33%{ border-color: blue; }
+    66%{ border-color: rgb(89, 250, 89); }
+    100%{ border-color: rgb(79, 9, 144); }
+  }
+
+  .slideshow{
+    width:100%;
+    height:100%;
+    position: relative;
+  }
+
+  .slideshow img{
+    width:100%;
+    height:100%;
+    object-fit: cover;
+    position:absolute;
+    opacity:0;
+    transition: opacity 1s;
+  }
+
+  .slideshow img.active{
+    opacity:1;
+  }
+
+  /* VIDEO CON BORDE RGB */
+  .video-container{
+    width: 60%;
+    height: 300px;
+    margin: 40px auto;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 10px solid transparent;
+    animation: rgbBorderVideo 2s infinite linear;
+  }
+
+  @keyframes rgbBorderVideo {
+    0%{ border-color: red; }
+    33%{ border-color: blue; }
+    66%{ border-color: green; }
+    100%{ border-color: rgb(255, 255, 255); }
+  }
+
+  .video-container video{
+    width:100%;
+    height:100%;
+    object-fit: cover;
+  }
+
+  /* Botón */
+  .btn{
+    display:block;
+    margin:40px auto;
+    background:#ff6b6b;
+    color:white;
+    font-size:1.5rem;
+    padding:15px 30px;
+    border-radius:15px;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 0 15px #ff6b6b;
+    animation: latido 1.2s infinite;
+  }
+
+  @keyframes latido{
+    0%{ transform: scale(1); }
+    50%{ transform: scale(1.1); }
+    100%{ transform: scale(1); }
+  }
+
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- Música automática -->
+<audio id="musica" autoplay loop>
+  <source src="musica de fondo.mp3" type="audio/mp3">
+</audio>
+
+<script>
+document.addEventListener('click', () => {
+  const audio = document.getElementById("musica");
+  audio.play().catch(()=>{});
+});
+</script>
+
+<h1 class="titulo">🌟APRENDEMOS A NUESTRO PROPIO RITMO🌟</h1>
+<p class="brillo">¿Qué es el ritmo de aprendizaje? ✨</p>
+<p class="typewriter">El ritmo de aprendizaje es la velocidad y forma con la que cada niño aprende, comprende y realiza una actividad...</p>
+
+<!-- COLLAGE -->
+<div class="collage-container">
+  <div class="slideshow">
+    <img src="01.png" class="active">
+    <img src="02.png">
+    <img src="03.png">
+    <img src="04.png">
+  </div>
+</div>
+<p class="brillo">✨VIDEO EXPLICATIVO ✨</p>
+<!-- VIDEO CON BORDE RGB -->
+<div class="video-container">
+  <video src="Ritmos de APRENDIZAJE 📚.mp4" autoplay loop controls></video>
+</div>
+
+<button class="btn" onclick="location.href='web.html'">
+  👉 Entrar al Juego
+</button>
+
+
+<!-- PARTÍCULAS -->
+<script>
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for(let i = 0; i < 80; i++){
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    radius: Math.random()*3 + 1,
+    xSpeed: Math.random()*1 - 0.5,
+    ySpeed: Math.random()*1 - 0.5
+  });
+}
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach(p =>{
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+
+    p.x += p.xSpeed;
+    p.y += p.ySpeed;
+
+    if(p.x < 0 || p.x > canvas.width) p.xSpeed *= -1;
+    if(p.y < 0 || p.y > canvas.height) p.ySpeed *= -1;
+  });
+
+  requestAnimationFrame(animateParticles);
+}
+
+animateParticles();
+
+
+// Slideshow
+let index = 0;
+const images = document.querySelectorAll(".slideshow img");
+
+function changeImage(){
+  images[index].classList.remove("active");
+  index = (index + 1) % images.length;
+  images[index].classList.add("active");
+}
+
+setInterval(changeImage, 2500);
+</script>
+
+</body>
+</html>

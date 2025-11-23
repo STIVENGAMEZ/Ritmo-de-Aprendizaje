@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Juego Matemático</title>
+<style>
+  :root{
+    --bg1:#2b1e72;
+    --bg2:#120636;
+    --accent:#d4bf01;
+  }
+  body{
+    margin:0;
+    font-family:'Comic Sans MS', sans-serif;
+    background:radial-gradient(circle at top, var(--bg1), var(--bg2));
+    color:white;
+    text-align:center;
+  }
+  header{ padding:22px 0; }
+  h1{ color:var(--accent); text-shadow:0 0 12px var(--accent); font-size:38px; margin:0; }
+  .rondaBox{
+    display:inline-block;
+    margin-top:12px;
+    padding:10px 20px;
+    border-radius:16px;
+    border:3px solid #ff7b2c;
+    background:rgba(0,0,0,0.25);
+    font-size:20px;
+  }
+
+  .container{ max-width:900px; margin:40px auto; }
+
+  .preguntaBox{
+    background:rgba(255,255,255,0.2);
+    padding:26px;
+    border-radius:20px;
+    font-size:36px;
+    margin-top:20px;
+  }
+
+  .opciones{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:30px;
+    margin-top:40px;
+    padding:20px;
+  }
+
+  .opcion{
+    padding:30px;
+    border-radius:50%;
+    background:#1db4e8;
+    color:white;
+    font-size:28px;
+    cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,0.2);
+    transition:0.2s;
+  }
+  .opcion:nth-child(2){ background:#8f3be0; }
+  .opcion:nth-child(3){ background:#e83a8b; }
+  .opcion:nth-child(4){ background:#8fd83a; }
+
+  .opcion:active{
+    transform:translateY(3px);
+    box-shadow:0 3px 0 rgba(0,0,0,0.15);
+  }
+
+  #mensaje{ font-size:26px; margin-top:25px; min-height:30px; }
+
+  #finalBox{
+    margin-top:40px;
+  }
+
+  button{
+    margin-top:20px;
+    padding:12px 28px;
+    font-size:20px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent);
+    color:white;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>➕ Juego Matemático ➗</h1>
+  
+  <div class="rondaBox">Ronda: <span id="rondaNum">1/3</span></div>
+</header>
+
+ <audio controls>
+  <source src="audio juego 3.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+  <div id="pregunta" class="preguntaBox">Cargando...</div>
+
+  <div id="opciones" class="opciones"></div>
+
+  <div id="mensaje"></div>
+
+  <div id="finalBox" style="display:none;">
+    <h2>🎉 ¡Juego completado! 🎉</h2>
+     
+    <button onclick="window.location.href='index.html'">VOLVER AL INICIO🎉</button>
+</div>
+
+</div>
+
+<script>
+
+let ronda = 0;
+const rondasTotales = 3;
+
+function operacionFacil() {
+  const tipo = Math.floor(Math.random() * 3);
+
+  let a, b, pregunta, respuesta;
+
+  // SUMA (1 a 10)
+  if (tipo === 0) {
+    a = Math.floor(Math.random() * 10) + 1;
+    b = Math.floor(Math.random() * 10) + 1;
+    pregunta = `${a} + ${b} = ?`;
+    respuesta = a + b;
+  }
+
+  // RESTA (1 a 10, sin negativos)
+  if (tipo === 1) {
+    a = Math.floor(Math.random() * 10) + 1;
+    b = Math.floor(Math.random() * a) + 1; 
+    pregunta = `${a} - ${b} = ?`;
+    respuesta = a - b;
+  }
+
+  // DIVISIÓN (exacta, muy simple)
+  if (tipo === 2) {
+    const divisoresSimples = [2, 3, 4, 5];
+    b = divisoresSimples[Math.floor(Math.random() * divisoresSimples.length)];
+    respuesta = Math.floor(Math.random() * 5) + 2; 
+    a = respuesta * b;
+    pregunta = `${a} ÷ ${b} = ?`;
+  }
+
+  return { pregunta, respuesta };
+}
+
+function iniciarRonda() {
+  ronda++;
+  if (ronda > rondasTotales) {
+    document.getElementById("pregunta").style.display = "none";
+    document.getElementById("opciones").style.display = "none";
+    document.getElementById("mensaje").style.display = "none";
+    document.getElementById("finalBox").style.display = "block";
+    return;
+  }
+
+  document.getElementById("rondaNum").textContent = `${ronda}/${rondasTotales}`;
+  document.getElementById("mensaje").textContent = "";
+
+  const op = operacionFacil();
+  document.getElementById("pregunta").textContent = op.pregunta;
+
+  const correcta = op.respuesta;
+
+  const opciones = new Set([correcta]);
+
+  // Generar distractores fáciles
+  while (opciones.size < 4) {
+    let distractor = correcta + Math.floor(Math.random() * 5 - 2);
+    if (distractor < 0) distractor = 1;
+    opciones.add(distractor);
+  }
+
+  const arr = [...opciones].sort(() => Math.random() - 0.5);
+
+  const box = document.getElementById("opciones");
+  box.innerHTML = "";
+
+  arr.forEach(num=>{
+    const btn = document.createElement("div");
+    btn.className = "opcion";
+    btn.textContent = num;
+
+    btn.onclick = () => validar(num, correcta);
+
+    box.appendChild(btn);
+  });
+}
+
+function validar(seleccion, correcta) {
+  if (seleccion === correcta) {
+    document.getElementById("mensaje").textContent = "✔ ¡Correcto!";
+    setTimeout(iniciarRonda, 900);
+  } else {
+    document.getElementById("mensaje").textContent = "✖ Incorrecto. Intenta de nuevo.";
+    setTimeout(()=>{
+      ronda--; 
+      iniciarRonda();
+    }, 900);
+  }
+}
+
+
+
+
+iniciarRonda();
+
+</script>
+</body>
+</html>

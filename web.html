@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Juego de Vocabulario</title>
+<style>
+  body{
+    margin:0;
+    padding:0;
+    font-family:'Comic Sans MS', sans-serif;
+    background: radial-gradient(circle at top, #2b1e72, #120636);
+    color:white;
+    text-align:center;
+  }
+  #top{
+    margin-top:20px;
+  }
+  #ronda{
+    display:inline-block;
+    padding:10px 25px;
+    border:3px solid #ff7b2c;
+    border-radius:20px;
+    font-size:22px;
+    background:rgba(0,0,0,0.3);
+  }
+  #contenedor{
+    margin-top:40px;
+  }
+  #pregunta{
+    font-size:26px;
+    margin:20px 0;
+    color:#ffcb2b;
+  }
+  .opcion{
+    background:linear-gradient(180deg, #b036ff, #7b1dbb);
+    width:250px;
+    padding:15px;
+    margin:10px auto;
+    border-radius:15px;
+    border:3px solid white;
+    cursor:pointer;
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+    text-shadow:2px 2px 2px rgba(0,0,0,0.4);
+    transition:0.2s;
+  }
+  .opcion:hover{
+    transform:scale(1.05);
+  }
+  #mensaje{
+    font-size:26px;
+    margin-top:20px;
+  }
+  #btn-siguiente{
+  display:inline-block;
+  margin-top:30px;
+  padding:15px 30px;
+  background:#2cff45;
+  color:white;
+  font-size:24px;
+  font-weight:bold;
+  text-decoration:none;
+  border-radius:20px;
+  border:3px solid white;
+  animation:pulse 1.2s infinite;
+  transition:0.2s;
+}
+
+#btn-siguiente:hover{
+  transform:scale(1.1);
+}
+
+@keyframes pulse{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.08); }
+  100%{ transform:scale(1); }
+}
+
+</style>
+</head>
+<body>
+  
+  <h1 style="color:#2cff30; text-shadow:0 0 15px #ffffff; font-size:40px; margin-top:20px;">
+    ✅ VOCABULARIO ✅
+  </h1>
+
+  <audio controls>
+  <source src="audio jugio 1.mp3" type="audio/mpeg">
+</audio>
+
+  
+  <div id="top">
+    <div id="ronda">Ronda: 1/5</div>
+  </div>
+
+  <div id="contenedor">
+    <div id="imagen" style="font-size:100px;">🧙‍♂️</div>
+    <div id="pregunta">¿Qué es?</div>
+    <div id="opciones"></div>
+    <div id="mensaje"></div>
+    
+  </div>
+  
+
+<script>
+  const rondas = [
+    {emoji:'🧙‍♂️', correct:'BRUJA', options:['ARAÑA','FANTASMA','BRUJA','GATO']},
+    {emoji:'🐶', correct:'PERRO', options:['GATO','PERRO','RATÓN','VACA']},
+    {emoji:'🍎', correct:'MANZANA', options:['PERA','PIÑA','MANZANA','BANANO']},
+    {emoji:'🌙', correct:'LUNA', options:['SOL','ESTRELLA','LUNA','NUBE']},
+    {emoji:'🚗', correct:'CARRO', options:['BARCO','AVIÓN','CARRO','MOTO']}
+  ];
+
+  let actual = 0;
+
+  function cargar(){
+    const r = rondas[actual];
+    document.getElementById('ronda').innerText = `Ronda: ${actual+1}/5`;
+    document.getElementById('imagen').innerText = r.emoji;
+
+    const cont = document.getElementById('opciones');
+    cont.innerHTML = '';
+
+    r.options.forEach(op =>{
+      const div = document.createElement('div');
+      div.className = 'opcion';
+      div.innerText = op;
+      div.onclick = ()=> validar(op);
+      cont.appendChild(div);
+    });
+
+    document.getElementById('mensaje').innerText='';
+  }
+
+  function validar(op){
+    if(op === rondas[actual].correct){
+      document.getElementById('mensaje').innerText='✔ ¡Correcto!';
+      setTimeout(()=>{
+        actual++;
+        if(actual<5) cargar(); else finalizar();
+      },900);
+    } else {
+      document.getElementById('mensaje').innerText='✘ Intenta de nuevo';
+    }
+  }
+  function finalizar(){
+  document.getElementById('contenedor').innerHTML = `
+    <h1>🎉 ¡Terminaste el juego! 🎉</h1>
+    <p>¡Excelente trabajo!</p>
+
+    <a id="btn-siguiente" href="juego.html">
+      Siguiente ➜
+    </a>
+  `;
+  
+}
+
+
+
+  
+    
+  cargar();
+  
+</script>
+
+</body>
+
+</html>
+

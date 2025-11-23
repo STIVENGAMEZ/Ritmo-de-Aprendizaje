@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ordena las letras - Juego</title>
+<style>
+  :root{ --bg1:#2b1e72; --bg2:#120636; --accent:#ffffff; }
+  body{ margin:0; font-family:'Comic Sans MS', sans-serif; background:radial-gradient(circle at top, var(--bg1), var(--bg2)); color:white; text-align:center; }
+  header{ padding:22px 0; }
+  h1.title{ color:var(--accent); text-shadow:0 0 12px var(--accent); font-size:36px; margin:0; }
+  .rondaBox{ display:inline-block; margin-top:24px; padding:12px 26px; border-radius:18px; border:3px solid #ff7b2c; background:rgba(0,0,0,0.25); font-size:20px; }
+  .container{ max-width:900px; margin:50px auto; }
+  #imagen{ font-size:120px; margin-top:30px; }
+  .pregunta{ color:#ffd84d; font-size:26px; margin-top:18px; }
+  .slots{ display:flex; justify-content:center; gap:18px; margin-top:28px; }
+  .slot{ width:72px; height:72px; border:3px solid #9d11fb; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:32px; color:rgba(255,255,255,0.85); }
+  .tiles{ display:flex; justify-content:center; gap:18px; margin-top:28px; }
+  .tile{ width:72px; height:72px; background:#1db4e8; color:white; font-size:28px; border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,0.15); }
+  .tile:active{ transform:translateY(2px); box-shadow:0 3px 0 rgba(0,0,0,0.12); }
+  #mensaje{ margin-top:20px; font-size:24px; min-height:30px; }
+  button#restart{ margin-top:28px; padding:12px 26px; font-size:20px; border-radius:12px; border:none; background:var(--accent); color:white; cursor:pointer; }
+  @keyframes pulse{ 0%{ transform:scale(1);} 50%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+  <header>
+    <h1 class="title">🔤 Ordena las letras</h1>
+   
+
+    <div class="rondaBox">Ronda: <span id="rondaNum">1/2</span></div>
+  </header>
+ <audio controls>
+  <source src="audio juego 2.mp3" type="audio/mpeg">
+</audio> 
+  <main class="container">
+    <div id="imagen"><span style="font-size:120px">🍲</span></div>
+
+    <div class="pregunta">Ordena las letras para formar la palabra</div>
+
+    <div id="slots" class="slots"></div>
+    <div id="tiles" class="tiles"></div>
+
+    <div id="mensaje"></div>
+
+    <div id="finalControls" class="hidden">
+      <h2 style="color:#fff;">🎉 ¡Completaste las rondas! 🎉</h2>
+      <button id="next" style="padding:12px 26px;font-size:20px;border-radius:12px;border:none;background:var(--accent);color:#a30000;cursor:pointer;animation:pulse 1s infinite;">Siguiente ➜</button>
+    </div>
+
+    <button id="restart" class="hidden">Reintentar</button>
+  </main>
+
+<script>
+  const rounds = [
+    { word: 'SOPA', emoji: '🍲' },
+    { word: 'GATO', emoji: '🐱' }
+  ];
+
+  let current = 0;
+
+  const slotsEl = document.getElementById('slots');
+  const tilesEl = document.getElementById('tiles');
+  const mensajeEl = document.getElementById('mensaje');
+
+  function startRound(){
+    const r = rounds[current];
+    document.getElementById('rondaNum').textContent = `${current+1}/${rounds.length}`;
+
+    document.getElementById("imagen").innerHTML = `<span style="font-size:120px">${r.emoji}</span>`;
+
+    mensajeEl.textContent = '';
+    slotsEl.innerHTML = '';
+    tilesEl.innerHTML = '';
+
+    for(let i=0;i<r.word.length;i++){
+      const s = document.createElement('div');
+      s.className = 'slot';
+      s.dataset.index = i;
+      slotsEl.appendChild(s);
+    }
+
+    const letters = r.word.split('').sort(()=>Math.random()-0.5);
+    letters.forEach(l=>{
+      const t = document.createElement('div');
+      t.className = 'tile';
+      t.textContent = l;
+      t.onclick = ()=> pickLetter(t);
+      tilesEl.appendChild(t);
+    });
+  }
+
+  function pickLetter(tileEl){
+    const slots = document.querySelectorAll('.slot');
+    const filled = Array.from(slots).filter(s=>s.textContent!='').length;
+    if(filled >= slots.length) return;
+
+    for(let s of slots){
+      if(s.textContent===''){
+        s.textContent = tileEl.textContent;
+        tileEl.style.visibility = 'hidden';
+        break;
+      }
+    }
+
+    const allFilled = Array.from(slots).every(s=>s.textContent!='');
+    if(allFilled) validateRound();
+  }
+
+  function validateRound(){
+  const userWord = Array.from(document.querySelectorAll('.slot'))
+    .map(s=>s.textContent)
+    .join('');
+  const correct = rounds[current].word;
+
+  if(userWord === correct){
+    mensajeEl.textContent = '✔ ¡Correcto!';
+    setTimeout(()=>{
+      current++;
+      if(current < rounds.length) startRound();
+      else finishGame();
+    },900);
+  } else {
+    mensajeEl.textContent = '✘ Incorrecto, reiniciando...';
+    
+    setTimeout(()=>{
+      startRound();  // 🔥 Reinicia la ronda automáticamente
+    },800);
+  }
+}
+
+
+  function finishGame(){
+    document.getElementById('slots').classList.add('hidden');
+    document.getElementById('tiles').classList.add('hidden');
+    document.getElementById('mensaje').classList.add('hidden');
+    document.getElementById('finalControls').classList.remove('hidden');
+
+    document.getElementById('next').onclick = () => {
+  window.location.href = "juego2.html ";
+};
+
+    
+    
+    
+  }
+  
+
+  startRound();
+</script>
+</body>
+</html>
